@@ -1,0 +1,49 @@
+name: ref-bump
+
+# Opens merge requests in the downstream oci-delta dist-git repos to
+# bump the discover.ref pin in plans/e2e.fmf whenever the E2E test
+# files those plans consume change. A stale pin does not fail, it
+# silently keeps gating runs testing an outdated test. See
+# tools/ref-bump.sh and tools/ref-bump.targets.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tests/e2e-bootc-test.fmf
+      - tests/e2e-bootc-test.sh
+      - tests/e2e-config.toml
+  schedule:
+    # Weekly drift check: catches bumps missed by push events, e.g.
+    # after the workflow has been disabled for a while.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit SHA to pin (default: last commit touching the E2E tests)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ref-bump:
+    # Only the canonical repo has the GitLab token; forks have nothing
+    # to bump and no secrets to do it with.
+    if: github.repository == 'containers/oci-delta'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Open dist-git ref-bump merge requests
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "${{ inputs.ref }}" ]; then
+            ./tools/ref-bump.sh --ref "${{ inputs.ref }}"
+          else
+            ./tools/ref-bump.sh
+          fi

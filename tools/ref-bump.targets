@@ -1,0 +1,24 @@
+# Downstream gating-plan consumers of the upstream E2E test.
+#
+# Format (whitespace separated, one target per line):
+#   <gitlab project>  <branch>  <plan path>  <push project>
+#
+# The push project is where the ref-bump branch is pushed and the merge
+# request is opened from: a personal fork for CentOS Stream (branch
+# pushes to the shared repo are not allowed), or the target project
+# itself where direct branch pushes are allowed.
+#
+# RHEL targets are supported by tools/ref-bump.sh but deliberately not
+# automated: RHEL gating only runs during z-stream updates, and pin
+# bumps there should ride the update ticket. Run manually at z-stream
+# update time, e.g.:
+#   GITLAB_TOKEN=... tools/ref-bump.sh --ref <sha> --target rhel
+#
+# When the automation gets a dedicated account, replace the fork below
+# with that account's fork of the CentOS Stream dist-git project.
+
+redhat/centos-stream/rpms/oci-delta  c9s   plans/e2e.fmf  djachimo/oci-delta
+redhat/centos-stream/rpms/oci-delta  c10s  plans/e2e.fmf  djachimo/oci-delta
+
+# redhat/rhel/rpms/oci-delta  rhel-10.3   plans/e2e.fmf  redhat/rhel/rpms/oci-delta
+# redhat/rhel/rpms/oci-delta  rhel-9.9.0  plans/e2e.fmf  redhat/rhel/rpms/oci-delta
