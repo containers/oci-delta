@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Commit SHA to pin (default: last commit touching the E2E tests)
+        description: "Commit SHA to pin (default: last commit touching the E2E tests)"
         required: false
         type: string
 
